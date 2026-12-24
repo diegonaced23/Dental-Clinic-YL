@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import implant from '../assets/implant-fallback.png';
 import { NOTES_MAX, SLOTS, TREATMENTS } from '../lib/appointment/schema.ts';
 import { content, photo } from '../lib/content.ts';
-import { telLink } from '../lib/links.ts';
+import { path, telLink } from '../lib/links.ts';
 import InstagramLink from './InstagramLink.astro';
 import WhatsAppLink from './WhatsAppLink.astro';
 
@@ -150,7 +150,7 @@ const braces = photo('ortodoncia');
             <input id="consent" name="consent" type="checkbox" required aria-describedby="error-consent" />
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" pathLength="1"></path></svg>
           </span>
-          <p><label for="consent">Autorizo el tratamiento de mis datos personales para gestionar mi cita.</label>{' '}<a href="/privacidad" target="_blank" class="font-semibold underline underline-offset-4">Leer la política de datos</a></p>
+          <p><label for="consent">Autorizo el tratamiento de mis datos personales para gestionar mi cita.</label>{' '}<a href={path('privacidad')} target="_blank" class="font-semibold underline underline-offset-4">Leer la política de datos</a></p>
         </div>
         <p id="error-consent" class="error"></p>
       </div>

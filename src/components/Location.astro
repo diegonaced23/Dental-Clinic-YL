@@ -13,6 +13,7 @@ const mapSrc = clinic.mapEmbedUrl;
     <address class="mt-6 not-italic">{clinic.address}<br />{clinic.city}</address>
     <dl class="mt-5">
       {clinic.hours.map(({ days, time }) => <div class="flex gap-3"><dt>{days}</dt><dd>{time}</dd></div>)}
+      <div class="flex gap-3"><dt>Domingos y festivos</dt><dd>Cerrado</dd></div>
     </dl>
     <div class="mt-6 flex flex-wrap gap-x-7 gap-y-2">
       <Button href={directionsLink(clinic)} variant="link">Cómo llegar</Button>

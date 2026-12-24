@@ -4,7 +4,7 @@ import logo from '../assets/logo-oscuro.png';
 import { content } from '../lib/content.ts';
 import InstagramLink from './InstagramLink.astro';
 import WhatsAppLink from './WhatsAppLink.astro';
-import { telLink } from '../lib/links.ts';
+import { path, telLink } from '../lib/links.ts';
 
 const { clinic } = content;
 ---
@@ -15,7 +15,7 @@ const { clinic } = content;
     <li><a href={telLink(clinic.phone)} class="hover:text-champagne">{clinic.phone}</a></li>
     <li><WhatsAppLink icon={false} class="hover:text-champagne">WhatsApp</WhatsAppLink></li>
     {clinic.social.filter(({ label }) => label !== 'Instagram').map(({ label, url }) => <li><a href={url} class="hover:text-champagne">{label}</a></li>)}
-    <li><a href="/privacidad" class="hover:text-champagne">Política de datos personales</a></li>
+    <li><a href={path('privacidad')} class="hover:text-champagne">Política de datos personales</a></li>
     <li><InstagramLink class="grid size-11 place-items-center transition-colors hover:text-champagne" /></li>
   </ul>
 </footer>

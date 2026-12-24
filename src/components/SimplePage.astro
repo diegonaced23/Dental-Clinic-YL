@@ -2,10 +2,11 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-claro.png';
 import Footer from './Footer.astro';
+import { path } from '../lib/links.ts';
 ---
 
 <header class="px-gutter py-4">
-  <a href="/" class="inline-block"><Image src={logo} alt="YL Dental Clinic, inicio" loading="eager" class="h-[92px] w-auto" /></a>
+  <a href={path()} class="inline-block"><Image src={logo} alt="YL Dental Clinic, inicio" loading="eager" class="h-[92px] w-auto" /></a>
 </header>
 <main class="min-h-[60vh] px-gutter pt-10 pb-24"><slot /></main>
 <Footer />

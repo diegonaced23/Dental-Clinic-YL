@@ -1,6 +1,7 @@
 ---
 import { Font, getImage } from 'astro:assets';
 import { content, photo } from '../lib/content.ts';
+import { path } from '../lib/links.ts';
 import { findReleaseBlockers } from '../lib/release.ts';
 import { buildDentistJsonLd } from '../lib/structured-data.ts';
 import '../styles/global.css';
@@ -26,8 +27,8 @@ const canonical = new URL(Astro.url.pathname, siteUrl).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/icono.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/icono.png" />
+    <link rel="icon" href={path('icono.png')} type="image/png" />
+    <link rel="apple-touch-icon" href={path('icono.png')} />
     <meta name="theme-color" content="#0c0907" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CO" />

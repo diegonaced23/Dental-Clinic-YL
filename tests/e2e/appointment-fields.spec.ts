@@ -143,3 +143,12 @@ test('no deja elegir domingos ni sábados en la tarde', async ({ page }) => {
   await expect(afternoon).toBeEnabled();
   await expect(page.getByText('Ese día solo hay atención en la mañana.')).toBeHidden();
 });
+
+test('no deja elegir festivos', async ({ page }) => {
+  await dateField(page).click();
+  await calendar(page).getByRole('button', { name: 'Mes siguiente' }).click();
+  await calendar(page).getByRole('button', { name: 'Mes siguiente' }).click();
+  await expect(calendar(page).getByRole('button', { name: 'lunes, 22 de marzo, cerrado' })).toBeDisabled(); // San José
+  await expect(calendar(page).getByRole('button', { name: 'viernes, 26 de marzo, cerrado' })).toBeDisabled(); // Viernes Santo
+  await expect(calendar(page).getByRole('button', { name: 'martes, 23 de marzo' })).toBeEnabled();
+});

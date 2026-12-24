@@ -9,6 +9,8 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 
 export default defineConfig({
   site: process.env.SITE_URL ?? 'http://localhost:4321',
+  // Solo la vista previa de GitHub Pages vive en una subcarpeta.
+  base: process.env.BASE_PATH ?? '/',
   adapter: cloudflare({ imageService: 'compile' }),
   session: false,
   integrations: [sitemap()],

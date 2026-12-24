@@ -31,7 +31,7 @@ En desarrollo no se envían correos reales. Para probar el formulario, inicia ad
 - Al poner datos reales, cambia `provisional` a `false`. En las fotos propias, usa `"status": "propia"`.
 - Un testimonio solo se publica con `"authorized": true`. Guarda la autorización escrita del paciente.
 - Si cambias la política, cambia también `policyVersion`. `policyReviewed` pasa a `true` cuando el consultorio la apruebe.
-- En cada horario, `schema` repite los días y horas en formato `"Mo-Fr 08:00-17:30"`. Lo leen Google y el formulario, que bloquea lo cerrado. No conoce los festivos.
+- En cada horario, `schema` repite los días y horas en formato `"Mo-Fr 08:00-17:30"`. Lo leen Google y el formulario, que bloquea lo cerrado. Los festivos de Colombia se calculan solos (`src/lib/holidays.ts`).
 - `mapEmbedUrl` sale de Google Maps: Compartir, Insertar un mapa. No necesita clave.
 
 ### Número de WhatsApp
@@ -64,3 +64,9 @@ pnpm build:test && pnpm test:e2e   # pruebas en el navegador, con claves de prue
 
 Lighthouse, celular, 23 de diciembre de 2026, sobre la vista previa local: rendimiento entre 94 y 100, accesibilidad 100, buenas prácticas 100,
 LCP 1,2 s. SEO marca 69 porque la página lleva `noindex` mientras tenga datos de muestra; es la única comprobación de SEO que falla.
+
+## Vista previa en GitHub Pages
+
+`.github/workflows/pages.yml` publica una vista previa con cada push a `main`. En GitHub, **Settings → Pages → Source** debe estar en **GitHub Actions**; con «Deploy from a branch», GitHub usa Jekyll y falla.
+
+Pages solo sirve archivos: el formulario se ve, pero no envía correos. El sitio definitivo va en Cloudflare.

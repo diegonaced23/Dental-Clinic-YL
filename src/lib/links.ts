@@ -14,3 +14,6 @@ export const NAV = [
   { href: '#pacientes', label: 'Pacientes' },
   { href: '#ubicacion', label: 'Ubicación' },
 ];
+
+/** Ruta interna que respeta la subcarpeta donde se publique el sitio. */
+export const path = (to = '') => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${to}`;

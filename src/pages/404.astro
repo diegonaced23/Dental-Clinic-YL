@@ -1,12 +1,13 @@
 ---
 import SimplePage from '../components/SimplePage.astro';
 import Base from '../layouts/Base.astro';
+import { path } from '../lib/links.ts';
 ---
 
 <Base title="Página no encontrada | YL Dental Clinic" description="La dirección que buscas no existe.">
   <SimplePage>
     <h1>No encontramos <em>esta página</em></h1>
     <p class="mt-8 mb-6">Puede que la dirección haya cambiado o esté mal escrita.</p>
-    <a href="/" class="font-semibold underline underline-offset-[6px]">Volver al inicio</a>
+    <a href={path()} class="font-semibold underline underline-offset-[6px]">Volver al inicio</a>
   </SimplePage>
 </Base>

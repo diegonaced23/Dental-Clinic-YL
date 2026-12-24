@@ -1,3 +1,5 @@
+import { isHoliday } from './holidays.ts';
+
 export type OpenSlot = 'manana' | 'tarde';
 /** Horario en el formato de Schema.org: "Mo-Fr 08:00-17:30". */
 export type Hours = { schema?: string };
@@ -17,11 +19,12 @@ function includesDay(from: string, to: string, day: number): boolean {
 
 /**
  * Jornadas con atención en una fecha (AAAA-MM-DD). Si es hoy, solo las que no han terminado.
- * No conoce los festivos. Sin horarios definidos, todo está abierto.
+ * Los festivos de Colombia están cerrados. Sin horarios definidos, todo está abierto.
  */
 export function openSlots(hours: Hours[], day: string, now: Date): OpenSlot[] {
   const ranges = hours.map(({ schema }) => HOURS_FORMAT.exec(schema ?? '')).filter((match) => match !== null);
   if (ranges.length === 0) return ['manana', 'tarde'];
+  if (isHoliday(day)) return [];
 
   const [today, time] = bogota.format(now).split(', ') as [string, string];
   const since = day === today ? time : '00:00';
