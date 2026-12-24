@@ -1,0 +1,75 @@
+---
+import SimplePage from '../components/SimplePage.astro';
+import Base from '../layouts/Base.astro';
+import { content } from '../lib/content.ts';
+
+const { clinic } = content;
+---
+
+<Base
+  title="Política de tratamiento de datos personales | YL Dental Clinic"
+  description="Cómo YL Dental Clinic recoge, usa y protege los datos personales de quienes solicitan una cita."
+>
+  <SimplePage>
+    <article class="policy">
+      <h1>Política de tratamiento de datos personales</h1>
+      {!clinic.policyReviewed && <p class="draft">Borrador. El consultorio debe revisarlo con su asesor antes de publicar.</p>}
+      <p>Versión: {clinic.policyVersion}. Esta política se rige por la Ley 1581 de 2012 de la República de Colombia y las normas que la reglamentan.</p>
+
+      <h2>Quién es responsable de tus datos</h2>
+      <p>{clinic.name}, {clinic.address}, {clinic.city}, Colombia. Teléfono: {clinic.phone}. Correo: {clinic.email}.</p>
+
+      <h2>Qué datos recogemos</h2>
+      <p>Los que escribes en el formulario de cita: nombre, número de WhatsApp, tratamiento de interés, y fecha y horario preferidos. También registramos cuándo diste tu autorización. No pedimos tu historia clínica por este medio.</p>
+
+      <h2>Para qué los usamos</h2>
+      <p>Solo para contactarte por WhatsApp o teléfono y gestionar la valoración que solicitaste. No los vendemos ni los usamos para publicidad.</p>
+
+      <h2>Quién nos ayuda a procesarlos</h2>
+      <p>El sitio funciona sobre Cloudflare, que también comprueba que quien envía el formulario es una persona. La solicitud viaja por Resend y llega al correo de Gmail del consultorio. Estos proveedores pueden procesar la información fuera de Colombia. Al llegar a la sección de ubicación se carga un mapa de Google, que recibe datos de tu navegación.</p>
+
+      <h2>Cuáles son tus derechos</h2>
+      <ul>
+        <li>Conocer, actualizar y rectificar tus datos.</li>
+        <li>Solicitar prueba de la autorización que nos diste.</li>
+        <li>Saber qué uso les hemos dado.</li>
+        <li>Revocar tu autorización o pedir que eliminemos tus datos, cuando no exista un deber legal de conservarlos.</li>
+        <li>Acceder a ellos de forma gratuita.</li>
+        <li>Presentar quejas ante la Superintendencia de Industria y Comercio.</li>
+      </ul>
+
+      <h2>Cómo ejercerlos</h2>
+      <p>Escríbenos a {clinic.email} con tu nombre y tu solicitud. Respondemos las consultas en un máximo de 10 días hábiles y los reclamos en un máximo de 15, según los plazos de la ley.</p>
+
+      <h2>Cuánto tiempo los guardamos</h2>
+      <p>Mientras sean necesarios para gestionar tu cita o hasta que pidas eliminarlos, salvo que la ley obligue a conservarlos. Si te conviertes en paciente, tu historia clínica se rige por sus propias normas.</p>
+    </article>
+  </SimplePage>
+</Base>
+
+<style>
+  .policy {
+    max-width: 68ch;
+  }
+  .policy h1 {
+    margin-bottom: 32px;
+    font-size: clamp(36px, 4.6vw, 64px);
+  }
+  .policy h2 {
+    margin: 44px 0 12px;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .policy ul {
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .draft {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-radius: 6px;
+    background: var(--color-sand);
+    font-weight: 600;
+  }
+</style>

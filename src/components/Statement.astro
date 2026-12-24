@@ -1,0 +1,25 @@
+---
+const before = 'Una sonrisa cambia cómo hablas, cómo te ríes y cómo te ven. Por eso empezamos';
+const accent = 'por escucharte,';
+const after = 'y solo después hablamos de dientes.';
+const words = [
+  ...before.split(' ').map((text) => ({ text, accent: false })),
+  ...accent.split(' ').map((text) => ({ text, accent: true })),
+  ...after.split(' ').map((text) => ({ text, accent: false })),
+];
+---
+
+<section class="px-gutter py-[clamp(110px,15vw,230px)]">
+  <p data-reveal-words class="ml-auto max-w-[21em] text-[clamp(30px,4.5vw,72px)] leading-[1.1] font-[350] tracking-[-0.032em]">
+    {words.map(({ text, accent }) => <><span class:list={[{ 'text-coffee': accent }]}>{text}</span>{' '}</>)}
+  </p>
+</section>
+
+<style>
+  span {
+    transition: color 0.5s;
+  }
+  span:global(.dim) {
+    color: #9a8a7b;
+  }
+</style>

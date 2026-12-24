@@ -1,0 +1,14 @@
+{
+  "name": "YL Dental Clinic",
+  "provisional": true,
+  "policyReviewed": false,
+  "phone": "[Teléfono del consultorio]",
+  "email": "[Correo del consultorio]",
+  "address": "[Dirección del consultorio]",
+  "city": "[Ciudad]",
+  "hours": [{ "days": "[Días]", "time": "[Horario]" }],
+  "mapsUrl": "https://www.google.com/maps",
+  "placeId": "",
+  "social": [],
+  "policyVersion": "borrador"
+}

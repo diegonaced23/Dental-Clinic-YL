@@ -1,0 +1,108 @@
+---
+import { SLOTS, TREATMENTS } from '../lib/appointment/schema.ts';
+import { content } from '../lib/content.ts';
+import { telLink } from '../lib/links.ts';
+import Button from './Button.astro';
+
+const { phone } = content.clinic;
+---
+
+<section id="cita" class="book on-dark grid gap-[clamp(40px,7vw,120px)] px-gutter py-[clamp(80px,10vw,160px)] text-white md:grid-cols-2">
+  <div>
+    <h2>Agenda tu <em>valoración</em></h2>
+    <p class="mt-6 max-w-[42ch]">Déjanos tus datos y el consultorio te escribe por WhatsApp para confirmar la hora.</p>
+    <p class="mt-4 max-w-[42ch]">Si prefieres, llámanos al <a class="font-semibold underline underline-offset-4" href={telLink(phone)}>{phone}</a>.</p>
+    <noscript><p class="mt-4">Para usar el formulario necesitas activar JavaScript.</p></noscript>
+  </div>
+  <div>
+    <p role="status" tabindex="-1" class="max-w-[24ch] text-[clamp(26px,2.6vw,40px)] leading-[1.15] tracking-[-0.025em] outline-none"></p>
+    {/* El botón se activa cuando el script está listo; POST evita que los datos lleguen a la URL. */}
+    <form data-appointment method="post" novalidate class="grid gap-x-7 gap-y-6 min-[460px]:grid-cols-2">
+      <label class="field">Nombre
+        <input name="name" autocomplete="name" maxlength="80" required aria-describedby="error-name" />
+        <span id="error-name" class="error"></span>
+      </label>
+      <label class="field">WhatsApp
+        <input name="phone" type="tel" autocomplete="tel" required aria-describedby="error-phone" />
+        <span id="error-phone" class="error"></span>
+      </label>
+      <label class="field min-[460px]:col-span-2">¿Qué te interesa?
+        <select name="treatment" aria-describedby="error-treatment">
+          {Object.entries(TREATMENTS).map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+        <span id="error-treatment" class="error"></span>
+      </label>
+      <label class="field">Fecha preferida (opcional)
+        <input name="date" type="date" aria-describedby="error-date" />
+        <span id="error-date" class="error"></span>
+      </label>
+      <label class="field">Horario
+        <select name="slot" aria-describedby="error-slot">
+          {Object.entries(SLOTS).map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+        <span id="error-slot" class="error"></span>
+      </label>
+      <div class="min-[460px]:col-span-2">
+        <div class="flex items-start gap-3">
+          <input id="consent" name="consent" type="checkbox" required aria-describedby="error-consent" class="mt-1 size-5 shrink-0 accent-champagne" />
+          <p><label for="consent">Autorizo el tratamiento de mis datos personales para gestionar mi cita.</label>{' '}<a href="/privacidad" class="underline underline-offset-4">Leer la política de datos</a></p>
+        </div>
+        <span id="error-consent" class="error"></span>
+      </div>
+      <div class="trap" aria-hidden="true"><label>No llenar este campo<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <div data-turnstile class="min-[460px]:col-span-2 empty:hidden"></div>
+      <p data-form-error role="alert" tabindex="-1" hidden class="rounded-md bg-ink/60 px-5 py-4 min-[460px]:col-span-2">
+        No pudimos enviar tu solicitud. Inténtalo de nuevo o llámanos al <a class="font-semibold underline" href={telLink(phone)}>{phone}</a>.
+      </p>
+      <div class="min-[460px]:col-span-2"><Button disabled>Solicitar cita</Button></div>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { initAppointmentForm } from '../scripts/appointment-form.ts';
+  initAppointmentForm(document.querySelector<HTMLFormElement>('[data-appointment]')!);
+</script>
+
+<style>
+  .book {
+    background: linear-gradient(120deg, #26170d, #55351c 75%, #6b4425);
+  }
+  .field {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .field :is(input, select) {
+    width: 100%;
+    height: 50px;
+    padding: 0;
+    border-bottom: 1px solid #efd9a4b0;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    color-scheme: dark;
+    font-size: 19px;
+    font-weight: 400;
+  }
+  .field :is(input, select)[aria-invalid='true'] {
+    border-color: #ffb4a0;
+  }
+  .field select {
+    margin-left: -4px;
+  }
+  option {
+    color: #000;
+  }
+  .error {
+    color: #ffc9ba;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .trap {
+    position: absolute;
+    left: -9999px;
+  }
+</style>

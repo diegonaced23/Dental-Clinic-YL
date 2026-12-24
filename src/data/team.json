@@ -1,0 +1,18 @@
+[
+  {
+    "id": "especialista-1",
+    "name": "[Nombre del especialista]",
+    "specialty": "[Especialidad]",
+    "bio": "[Aquí va una presentación corta de cada persona del equipo, con sus propias fotos.]",
+    "photoId": "equipo-muestra",
+    "provisional": true
+  },
+  {
+    "id": "especialista-2",
+    "name": "[Nombre del segundo especialista]",
+    "specialty": "[Especialidad]",
+    "bio": "[Presentación corta.]",
+    "photoId": "equipo-muestra",
+    "provisional": true
+  }
+]

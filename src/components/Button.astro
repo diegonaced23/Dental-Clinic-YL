@@ -1,0 +1,27 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'solid' | 'link';
+  /** Preselecciona el tratamiento en el formulario de cita. */
+  treatment?: string;
+  arrow?: boolean;
+  disabled?: boolean;
+}
+const { href, variant = 'solid', treatment, arrow = false, disabled } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const styles = {
+  solid:
+    'group inline-flex items-center gap-3.5 rounded-md bg-champagne px-6 py-[17px] text-base leading-none font-semibold text-ink transition-colors hover:bg-white disabled:opacity-60',
+  link: 'inline-block py-1 font-semibold underline decoration-1 underline-offset-[6px] hover:decoration-2',
+};
+---
+
+<Tag href={href} type={href ? undefined : 'submit'} class={styles[variant]} data-treatment={treatment} disabled={disabled}
+  ><slot />{
+    arrow && (
+      <svg width="18" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" class="transition-transform group-hover:translate-x-1">
+        <path d="M0 6h16M11 1l5 5-5 5" />
+      </svg>
+    )
+  }</Tag
+>

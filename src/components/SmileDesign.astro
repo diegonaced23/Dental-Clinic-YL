@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import { photo } from '../lib/content.ts';
+import Button from './Button.astro';
+
+const profile = photo('sonrisa');
+---
+
+<section id="tratamientos" class="smile on-dark relative flex min-h-svh items-end overflow-hidden bg-black text-white">
+  <div class="frame">
+    <Image src={profile.src} alt={profile.alt} widths={[640, 960, 1440, 2000]} sizes="(max-width: 760px) 100vw, 100vw" quality={72} data-parallax />
+  </div>
+  <div class="relative z-[1] w-full px-gutter pb-12 md:ml-auto md:w-[min(39%,560px)] md:pl-0 md:pb-[clamp(48px,7vw,100px)]">
+    <h2>Diseño de <em>sonrisa</em></h2>
+    <p class="mt-6 mb-7 max-w-[42ch]">Forma, tamaño y tono pensados para tu rostro, no copiados de un catálogo.</p>
+    <Button href="#cita" variant="link" treatment="sonrisa">Consultar este tratamiento</Button>
+  </div>
+</section>
+
+<style>
+  .frame {
+    position: absolute;
+    inset: 0 34% 0 0;
+  }
+  .frame :global(img) {
+    position: absolute;
+    top: -8%;
+    width: 100%;
+    height: 116%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 76% 50%;
+  }
+  .smile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(270deg, #000 34%, #0000 52%);
+  }
+  @media (max-width: 760px) {
+    .frame {
+      inset: 0 0 34%;
+    }
+    .frame :global(img) {
+      top: 0;
+      height: 100%;
+    }
+    .smile::after {
+      background: linear-gradient(0deg, #000 38%, #0000 66%);
+    }
+  }
+</style>

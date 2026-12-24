@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-oscuro.png';
+import { content } from '../lib/content.ts';
+import { NAV } from '../lib/links.ts';
+import { visibleTestimonials } from '../lib/release.ts';
+import Button from './Button.astro';
+
+const links = NAV.filter(({ href }) => href !== '#pacientes' || visibleTestimonials(content.testimonials).length > 0);
+---
+
+<a href="#contenido" class="absolute top-3 left-3 z-30 -translate-y-24 rounded-md bg-white px-4 py-3 font-semibold text-ink focus:translate-y-0">Saltar al contenido</a>
+<header class="on-dark absolute inset-x-0 top-0 z-10 flex items-center justify-between px-gutter py-4 text-white">
+  <a href="#inicio"><Image src={logo} alt="YL Dental Clinic, inicio" loading="eager" class="h-[74px] w-auto md:h-[92px]" /></a>
+  <nav aria-label="Principal" class="hidden gap-8 md:flex">
+    {links.map(({ href, label }) => <a href={href} class="py-2 transition-colors hover:text-champagne">{label}</a>)}
+  </nav>
+  <button type="button" data-menu-open aria-label="Abrir menú" aria-haspopup="dialog" class="grid size-12 place-items-center md:hidden">
+    <svg width="26" height="14" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 2h26M0 12h26"></path></svg>
+  </button>
+</header>
+
+<dialog data-menu aria-label="Menú" class="on-dark m-0 h-dvh max-h-none w-full max-w-none bg-ink px-gutter py-6 text-white">
+  <div class="flex h-full flex-col justify-between">
+    <button type="button" data-menu-close aria-label="Cerrar menú" class="grid size-12 place-items-center self-end">
+      <svg width="20" height="20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l18 18M19 1 1 19"></path></svg>
+    </button>
+    <nav aria-label="Menú" class="flex flex-col gap-4 text-[40px] leading-tight tracking-[-0.03em]">
+      {links.map(({ href, label }) => <a href={href}>{label}</a>)}
+    </nav>
+    <div class="pb-6"><Button href="#cita" arrow>Agenda tu valoración</Button></div>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+  document.querySelector('[data-menu-open]')!.addEventListener('click', () => menu.showModal());
+  menu.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a, [data-menu-close]')) menu.close();
+  });
+</script>

@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import { content, photo } from '../lib/content.ts';
+import Carousel from './Carousel.astro';
+
+const members = content.team.map((member) => ({ ...member, photo: photo(member.photoId) }));
+---
+
+<section id="equipo" aria-label="Equipo" class="px-gutter py-[clamp(90px,11vw,170px)]">
+  <h2 class="mb-[clamp(48px,7vw,110px)]">Las manos <em>detrás de tu sonrisa</em></h2>
+  <Carousel label="Integrantes del equipo" count={members.length}>
+    {
+      members.map((member) => (
+        <article class="grid items-end gap-[clamp(24px,4vw,64px)] md:grid-cols-[1fr_1.15fr_1fr]">
+          <div>
+            <h3 class="text-[clamp(28px,3vw,46px)] leading-[1.05] font-[350] tracking-[-0.03em]">{member.name}</h3>
+            <p class="mt-2">{member.specialty}</p>
+          </div>
+          <div class="relative h-[clamp(380px,44vw,640px)] overflow-hidden rounded-lg">
+            <Image src={member.photo.src} alt={member.photo.alt} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 36vw" quality={72} class="size-full object-cover object-[40%_30%] sepia-[.28]" />
+            {member.photo.status !== 'propia' && (
+              <span class="absolute bottom-3.5 left-3.5 rounded-[5px] bg-white px-3 py-1.5 text-sm font-semibold">Foto de muestra</span>
+            )}
+          </div>
+          <p class="max-w-[42ch]">{member.bio}</p>
+        </article>
+      ))
+    }
+  </Carousel>
+</section>

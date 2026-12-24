@@ -1,0 +1,141 @@
+---
+import { Image } from 'astro:assets';
+import fallback from '../assets/implant-fallback.png';
+import Button from './Button.astro';
+
+const parts = [
+  { name: 'Corona', detail: 'La parte que se ve' },
+  { name: 'Pilar', detail: 'Une la corona y el implante' },
+  { name: 'Implante', detail: 'Reemplaza la raíz' },
+];
+---
+
+<section data-implant data-state="static" class="implant on-dark bg-ink text-white">
+  <div class="stage">
+    <Image src={fallback} alt="Implante dental armado: corona, pilar e implante" widths={[400, 800]} sizes="50vh" />
+    <canvas aria-hidden="true"></canvas>
+    {
+      parts.map(({ name, detail }) => (
+        <div data-tag class="tag">
+          <b>{name}</b>
+          <span>{detail}</span>
+        </div>
+      ))
+    }
+    <div class="copy">
+      <h2>Un diente nuevo, <em>desde la raíz</em></h2>
+      <p class="mt-3.5 mb-4.5 md:mt-6 md:mb-7">Tres piezas que trabajan como una sola.</p>
+      <Button href="#cita" treatment="implantes">Consulta por implantes</Button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountImplant } from '../scripts/implant/mount.ts';
+  mountImplant(document.querySelector<HTMLElement>('[data-implant]')!);
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    height: 100svh;
+    min-height: 600px;
+    overflow: hidden;
+    background: radial-gradient(60% 70% at 54% 56%, #9a673a 0, #5e3a1e 34%, #26170d 68%, #0c0907 100%);
+  }
+  .implant:not([data-state='static']) {
+    height: 260vh;
+  }
+  .implant:not([data-state='static']) .stage {
+    position: sticky;
+    top: 0;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    display: none;
+    width: 100%;
+    height: 100%;
+  }
+  .stage > :global(img) {
+    position: absolute;
+    top: 8%;
+    left: 56%;
+    width: auto;
+    height: 84%;
+    max-width: none;
+    transform: translateX(-50%);
+  }
+  .tag {
+    position: absolute;
+    left: calc(56% + 22vh);
+    z-index: 2;
+    width: 220px;
+    padding-top: 10px;
+    border-top: 1px solid #efd9a499;
+    line-height: 1.35;
+  }
+  .tag:nth-of-type(1) {
+    top: 22%;
+  }
+  .tag:nth-of-type(2) {
+    top: 43%;
+  }
+  .tag:nth-of-type(3) {
+    top: 65%;
+  }
+  .tag b {
+    display: block;
+    font-weight: 600;
+  }
+  .tag span {
+    font-size: 15px;
+    color: #f3e3cf;
+  }
+  .copy {
+    position: absolute;
+    bottom: clamp(40px, 6vw, 86px);
+    left: var(--spacing-gutter);
+    z-index: 2;
+    width: min(36%, 520px);
+  }
+  [data-state='waiting'] :is(.tag, .stage > :global(img)),
+  [data-state='live'] .stage > :global(img) {
+    visibility: hidden;
+  }
+  [data-state='live'] canvas {
+    display: block;
+  }
+  [data-state='live'] .tag {
+    top: 0;
+    left: 0;
+  }
+  @media (max-width: 760px) {
+    .copy {
+      right: var(--spacing-gutter);
+      bottom: 28px;
+      width: auto;
+    }
+    .stage > :global(img) {
+      top: 3%;
+      left: 36%;
+      height: 60%;
+    }
+    .tag {
+      left: 60%;
+      width: 112px;
+    }
+    .tag span {
+      display: none;
+    }
+    .tag:nth-of-type(1) {
+      top: 13%;
+    }
+    .tag:nth-of-type(2) {
+      top: 28%;
+    }
+    .tag:nth-of-type(3) {
+      top: 44%;
+    }
+  }
+</style>

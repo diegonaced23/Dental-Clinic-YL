@@ -1,0 +1,48 @@
+---
+import { Font, getImage } from 'astro:assets';
+import { content, photo } from '../lib/content.ts';
+import { buildDentistJsonLd } from '../lib/structured-data.ts';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const { clinic } = content;
+const siteUrl = Astro.site!.href;
+const shareImage = await getImage({ src: photo('portada').src, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg', quality: 80 });
+const shareUrl = new URL(shareImage.src, siteUrl).href;
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/icono.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/icono.png" />
+    <meta name="theme-color" content="#0c0907" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content={clinic.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {/* Con datos de muestra, Google no debe indexar el sitio ni recibir información del consultorio. */}
+    {clinic.provisional && <meta name="robots" content="noindex" />}
+    {!clinic.provisional && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(buildDentistJsonLd(clinic, siteUrl, shareUrl)).replaceAll('<', '\\u003c')} />
+    )}
+    <Font cssVariable="--font-hanken" preload />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

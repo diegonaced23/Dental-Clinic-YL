@@ -1,0 +1,16 @@
+node_modules
+dist
+.astro
+.env*
+!.env.example
+.dev.vars
+.secrets
+.superpowers
+.playwright-mcp
+.wrangler
+.cloudflare
+test-results
+playwright-report
+.DS_Store
+!.dev.vars.example
+.secrets.production

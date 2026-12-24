@@ -1,0 +1,17 @@
+---
+import { content } from '../lib/content.ts';
+import { whatsappLink } from '../lib/whatsapp.ts';
+
+const number = content.clinic.whatsapp;
+---
+
+{
+  number && (
+    <a
+      href={whatsappLink(number, 'Hola, quisiera agendar una valoración en YL Dental Clinic.')}
+      class="fixed right-5 bottom-5 z-20 rounded-full bg-champagne px-5 py-3.5 font-semibold text-ink shadow-lg transition-colors hover:bg-white"
+    >
+      Escríbenos por WhatsApp
+    </a>
+  )
+}

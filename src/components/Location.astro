@@ -1,0 +1,62 @@
+---
+import { MAPS_EMBED_KEY } from 'astro:env/client';
+import { content } from '../lib/content.ts';
+import { directionsLink } from '../lib/links.ts';
+import Button from './Button.astro';
+
+const { clinic } = content;
+const mapSrc =
+  MAPS_EMBED_KEY && clinic.placeId
+    ? `https://www.google.com/maps/embed/v1/place?${new URLSearchParams({ key: MAPS_EMBED_KEY, q: `place_id:${clinic.placeId}`, language: 'es' })}`
+    : null;
+const showSample = !mapSrc && clinic.provisional;
+---
+
+<section id="ubicacion" class:list={['grid', (mapSrc || showSample) && 'md:min-h-[600px] md:grid-cols-[5fr_7fr]']}>
+  <div class="px-gutter py-[clamp(64px,8vw,120px)]">
+    <h2>Ven a <em>conocernos</em></h2>
+    <address class="mt-6 not-italic">{clinic.address}<br />{clinic.city}</address>
+    <dl class="mt-5">
+      {clinic.hours.map(({ days, time }) => <div class="flex gap-3"><dt>{days}</dt><dd>{time}</dd></div>)}
+    </dl>
+    <div class="mt-6 flex flex-wrap gap-x-7 gap-y-2">
+      <Button href={directionsLink(clinic)} variant="link">Cómo llegar</Button>
+      <Button href={clinic.mapsUrl} variant="link">Reseñas en Google</Button>
+    </div>
+  </div>
+  {mapSrc && <div data-map={mapSrc} class="min-h-[380px] bg-sand" />}
+  {
+    showSample && (
+      <div class="relative min-h-[380px] overflow-hidden bg-[#e9dfd2]">
+        <svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" class="absolute size-full">
+          <g stroke="#fff" fill="none">
+            <path stroke-width="24" d="M-20 400 820 210M250-20 390 580" />
+            <path stroke-width="10" d="M-20 170 820 20M-20 540 820 400M60-20 180 580M520-20 640 580M700-20 790 580" />
+          </g>
+        </svg>
+        <span class="absolute bottom-3.5 left-3.5 rounded-[5px] bg-white px-3 py-1.5 text-sm font-semibold">Aquí irá Google Maps</span>
+      </div>
+    )
+  }
+</section>
+
+<script>
+  const map = document.querySelector<HTMLElement>('[data-map]');
+  if (map) {
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry!.isIntersecting) return;
+        near.disconnect();
+        const frame = document.createElement('iframe');
+        frame.src = map.dataset.map!;
+        frame.title = 'Mapa de YL Dental Clinic';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.allowFullscreen = true;
+        frame.className = 'block size-full min-h-[380px] border-0';
+        map.append(frame);
+      },
+      { rootMargin: '600px' },
+    );
+    near.observe(map);
+  }
+</script>

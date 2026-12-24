@@ -1,0 +1,6 @@
+[
+  { "id": "portada", "file": "portada.jpg", "alt": "Mujer de pelo oscuro sonriendo", "status": "provisional", "credit": "https://unsplash.com (1489278353717-f64c6ee8a4d2)" },
+  { "id": "sonrisa", "file": "sonrisa.jpg", "alt": "Sonrisa de perfil con luz lateral", "status": "banco", "credit": "https://unsplash.com (1661438818937-437f1aeaf08e)" },
+  { "id": "ortodoncia", "file": "ortodoncia.jpg", "alt": "Mujer riendo con brackets", "status": "banco", "credit": "https://unsplash.com (1597780429637-151fe9eb48ef)" },
+  { "id": "equipo-muestra", "file": "equipo-muestra.jpg", "alt": "Odontólogo trabajando con mascarilla y gorro", "status": "provisional", "credit": "https://unsplash.com (1588776813941-dcf9c55e84d2)" }
+]

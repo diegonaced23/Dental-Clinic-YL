@@ -1,0 +1,10 @@
+[
+  {
+    "id": "testimonio-1",
+    "quote": "[Aquí va un testimonio real, en palabras del paciente.]",
+    "author": "[Nombre del paciente]",
+    "treatment": "[tratamiento]",
+    "authorized": false,
+    "provisional": true
+  }
+]

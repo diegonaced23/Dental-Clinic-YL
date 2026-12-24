@@ -1,0 +1,52 @@
+---
+interface Props {
+  label: string;
+  count: number;
+}
+const { label, count } = Astro.props;
+const button =
+  'grid size-13 place-items-center rounded-full border border-current transition-opacity disabled:cursor-default disabled:opacity-35';
+---
+
+<div data-carousel>
+  <div
+    data-track
+    class="track flex snap-x snap-mandatory gap-6 overflow-x-auto"
+    tabindex={count > 1 ? 0 : undefined}
+    role={count > 1 ? 'group' : undefined}
+    aria-label={count > 1 ? label : undefined}
+  >
+    <slot />
+  </div>
+  {
+    count > 1 && (
+      <div class="mt-9 flex items-center gap-3">
+        <button type="button" data-previous disabled aria-label="Anterior" class={button}>
+          <svg width="18" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M18 6H2M7 1 2 6l5 5" /></svg>
+        </button>
+        <button type="button" data-next aria-label="Siguiente" class={button}>
+          <svg width="18" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" /></svg>
+        </button>
+        <span data-status aria-live="polite" class="ml-3 tabular-nums">1 de {count}</span>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  import { initCarousel } from '../scripts/carousel.ts';
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(initCarousel);
+</script>
+
+<style>
+  .track {
+    scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .track > :global(*) {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import { content } from '../lib/content.ts';
+import { visibleTestimonials } from '../lib/release.ts';
+import Button from './Button.astro';
+import Carousel from './Carousel.astro';
+
+const testimonials = visibleTestimonials(content.testimonials);
+---
+
+{
+  testimonials.length > 0 && (
+    <section id="pacientes" class="on-dark bg-ink px-gutter py-[clamp(90px,12vw,190px)] text-white">
+      <h2 class="mb-10 text-[19px] font-medium tracking-normal text-gold">Lo que cuentan nuestros pacientes</h2>
+      <Carousel label="Testimonios" count={testimonials.length}>
+        {testimonials.map(({ quote, author, treatment }) => (
+          <figure>
+            <blockquote class="max-w-[17em] text-[clamp(30px,4.6vw,74px)] leading-[1.08] font-light tracking-[-0.032em]">{quote}</blockquote>
+            <figcaption class="mt-11 text-gold">{author}, {treatment}</figcaption>
+          </figure>
+        ))}
+      </Carousel>
+      <div class="mt-8 text-gold">
+        <Button href={content.clinic.mapsUrl} variant="link">Ver más reseñas en Google Maps</Button>
+      </div>
+    </section>
+  )
+}

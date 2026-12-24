@@ -1,0 +1,88 @@
+---
+import { Image } from 'astro:assets';
+import { photo } from '../lib/content.ts';
+import Button from './Button.astro';
+
+const cover = photo('portada');
+const lines = ['Diseñamos', 'la sonrisa'];
+---
+
+<section id="inicio" class="hero on-dark relative h-svh min-h-[640px] overflow-hidden text-white">
+  <Image
+    src={cover.src}
+    alt={cover.alt}
+    widths={[640, 960, 1440, 2000, 2400]}
+    sizes="max(100vw, 150svh)"
+    loading="eager"
+    fetchpriority="high"
+    quality={72}
+  />
+  <div class="absolute inset-x-gutter bottom-[clamp(28px,4.4vw,64px)] z-[2] md:flex md:items-end md:justify-between md:gap-10">
+    <h1>
+      {lines.map((line) => <><span class="line"><span>{line}</span></span>{' '}</>)}
+      <span class="line"><span><em>que imaginas</em></span></span>
+    </h1>
+    <div class="mt-6 max-w-[310px] md:mt-0 md:pb-2.5">
+      <p class="mb-6">Diseño de sonrisa, implantes y ortodoncia, con un plan claro desde la primera cita.</p>
+      <Button href="#cita" arrow>Agenda tu valoración</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    background: #17100b;
+  }
+  .hero > :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 22%;
+    animation: settle 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #140d08e8 0, #140d0899 30%, #140d0800 62%),
+      linear-gradient(0deg, #0c0907f2 0, #0c090700 58%), linear-gradient(#0c0907aa, #0c090700 22%);
+  }
+  .line {
+    display: block;
+    overflow: hidden;
+    margin-bottom: -0.16em;
+    padding-bottom: 0.16em;
+  }
+  .line > span {
+    display: block;
+    animation: rise 1.2s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .line:nth-of-type(2) > span {
+    animation-delay: 0.47s;
+  }
+  .line:nth-of-type(3) > span {
+    animation-delay: 0.59s;
+  }
+  @keyframes settle {
+    from {
+      transform: scale(1.18);
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(110%);
+    }
+  }
+  @media (max-width: 760px) {
+    .hero > :global(img) {
+      object-position: 78% 0;
+    }
+    .hero::after {
+      background:
+        linear-gradient(0deg, #0c0907 12%, #0c0907b0 42%, #0c090700 70%), linear-gradient(#0c0907aa, #0c090700 20%);
+    }
+  }
+</style>
