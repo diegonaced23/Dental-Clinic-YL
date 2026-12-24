@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { HOURS_FORMAT } from './opening.ts';
 
 const photo = z.object({
   id: z.string(),
@@ -11,6 +12,8 @@ const photo = z.object({
 
 const clinic = z.object({
   name: z.string(),
+  /** Razón social, responsable de los datos personales. */
+  legalName: z.string(),
   provisional: z.boolean(),
   policyReviewed: z.boolean(),
   phone: z.string(),
@@ -21,11 +24,13 @@ const clinic = z.object({
   hours: z.array(z.object({
       days: z.string(),
       time: z.string(),
-      /** Formato de Schema.org para Google, por ejemplo "Mo-Fr 08:00-18:00". */
-      schema: z.string().optional(),
+      /** Formato de Schema.org, por ejemplo "Mo-Fr 08:00-18:00". Lo leen Google y el formulario, que bloquea lo cerrado. */
+      schema: z.string().regex(HOURS_FORMAT).optional(),
     })),
   mapsUrl: z.string(),
   placeId: z.string(),
+  /** De Google Maps: Compartir, Insertar un mapa. */
+  mapEmbedUrl: z.url().optional(),
   whatsapp: z.string().optional(),
   social: z.array(z.object({ label: z.string(), url: z.url() })),
   policyVersion: z.string(),

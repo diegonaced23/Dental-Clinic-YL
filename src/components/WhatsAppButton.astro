@@ -1,17 +1,71 @@
 ---
-import { content } from '../lib/content.ts';
-import { whatsappLink } from '../lib/whatsapp.ts';
-
-const number = content.clinic.whatsapp;
+import WhatsAppLink from './WhatsAppLink.astro';
 ---
 
-{
-  number && (
-    <a
-      href={whatsappLink(number, 'Hola, quisiera agendar una valoración en YL Dental Clinic.')}
-      class="fixed right-5 bottom-5 z-20 rounded-full bg-champagne px-5 py-3.5 font-semibold text-ink shadow-lg transition-colors hover:bg-white"
-    >
-      Escríbenos por WhatsApp
-    </a>
-  )
-}
+<WhatsAppLink data-whatsapp-button class="floating"><span>Escríbenos por WhatsApp</span></WhatsAppLink>
+
+<script>
+  // El formulario ya ofrece WhatsApp, y el botón flotante taparía «Solicitar cita» en el celular.
+  const button = document.querySelector<HTMLElement>('[data-whatsapp-button]')!;
+  new IntersectionObserver(([entry]) => button.classList.toggle('away', entry!.isIntersecting), {
+    rootMargin: '0px 0px -25%',
+  }).observe(document.querySelector('#cita')!);
+</script>
+
+<style is:global>
+  .floating {
+    position: fixed;
+    right: 14px;
+    bottom: 20px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    height: 52px;
+    border-radius: 99px;
+    background: var(--color-champagne);
+    box-shadow: 0 0 0 1px #0c090726, 0 12px 34px #0c090766;
+    color: var(--color-ink);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.3s, opacity 0.3s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s;
+  }
+  .floating svg {
+    width: 28px;
+    margin: 0 12px;
+  }
+  /* El texto se despliega al pasar el mouse o llegar con el teclado */
+  .floating span {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-width 0.5s cubic-bezier(0.16, 1, 0.3, 1), padding 0.5s, opacity 0.3s;
+  }
+  .floating:is(:hover, :focus-visible) {
+    background: #fff;
+  }
+  .floating:is(:hover, :focus-visible) span {
+    max-width: 240px;
+    padding-right: 20px;
+    opacity: 1;
+  }
+  .floating:focus-visible {
+    outline: 3px solid var(--color-coffee);
+    outline-offset: 3px;
+  }
+  .floating.away {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(20px) scale(0.85);
+  }
+  @media (min-width: 761px) {
+    .floating {
+      right: 28px;
+      bottom: 28px;
+      height: 62px;
+    }
+    .floating svg {
+      width: 32px;
+      margin: 0 15px;
+    }
+  }
+</style>

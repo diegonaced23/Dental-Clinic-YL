@@ -1,6 +1,7 @@
 ---
 import { Font, getImage } from 'astro:assets';
 import { content, photo } from '../lib/content.ts';
+import { findReleaseBlockers } from '../lib/release.ts';
 import { buildDentistJsonLd } from '../lib/structured-data.ts';
 import '../styles/global.css';
 
@@ -10,6 +11,7 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const { clinic } = content;
+const pending = findReleaseBlockers(content).length > 0;
 const siteUrl = Astro.site!.href;
 const shareImage = await getImage({ src: photo('portada').src, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg', quality: 80 });
 const shareUrl = new URL(shareImage.src, siteUrl).href;
@@ -36,8 +38,8 @@ const canonical = new URL(Astro.url.pathname, siteUrl).href;
     <meta property="og:image" content={shareUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     {/* Con datos de muestra, Google no debe indexar el sitio ni recibir información del consultorio. */}
-    {clinic.provisional && <meta name="robots" content="noindex" />}
-    {!clinic.provisional && (
+    {pending && <meta name="robots" content="noindex" />}
+    {!pending && (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(buildDentistJsonLd(clinic, siteUrl, shareUrl)).replaceAll('<', '\\u003c')} />
     )}
     <Font cssVariable="--font-hanken" preload />

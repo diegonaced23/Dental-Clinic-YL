@@ -29,7 +29,9 @@ test('la ubicación muestra la dirección y los enlaces', async ({ page }) => {
   const location = page.locator('#ubicacion');
   await expect(location).toContainText(clinic.address);
   await expect(location.getByRole('link', { name: 'Cómo llegar' })).toHaveAttribute('href', /google\.com\/maps\/dir/);
-  await expect(location.getByRole('link', { name: 'Reseñas en Google' })).toBeVisible();
+  await expect(location.getByRole('link', { name: 'Reseñas en Google' })).toHaveAttribute('href', clinic.mapsUrl);
+  await location.scrollIntoViewIfNeeded();
+  await expect(location.locator('iframe')).toHaveAttribute('src', clinic.mapEmbedUrl!);
 });
 
 test('la imagen para compartir existe', async ({ page }) => {

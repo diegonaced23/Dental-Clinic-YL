@@ -3,7 +3,7 @@ import type { Clinic } from '../../src/lib/content-schema.ts';
 import { buildDentistJsonLd } from '../../src/lib/structured-data.ts';
 
 const clinic: Clinic = {
-  name: 'YL Dental Clinic', provisional: false, policyReviewed: true, phone: '+573001234567', email: 'a@b.co',
+  name: 'YL Dental Clinic', legalName: 'YL S.A.S.', provisional: false, policyReviewed: true, phone: '+573001234567', email: 'a@b.co',
   address: 'Calle 1 # 2-3', city: 'Bogotá', hours: [{ days: 'Lunes a viernes', time: '8 a 6', schema: 'Mo-Fr 08:00-18:00' }],
   mapsUrl: 'https://maps.google.com/?cid=1', placeId: 'abc', social: [{ label: 'Instagram', url: 'https://instagram.com/yl' }], policyVersion: '1.0',
 };

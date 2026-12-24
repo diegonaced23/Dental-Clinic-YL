@@ -16,7 +16,7 @@
     "release": "node scripts/check-release.ts && astro build",
     "deploy:web": "pnpm release && cf deploy --prebuilt --secrets-file .secrets.production",
     "render-images": "node scripts/render-images.ts",
-    "build:test": "TURNSTILE_SITE_KEY=1x00000000000000000000AA MAPS_EMBED_KEY= astro build"
+    "build:test": "TURNSTILE_SITE_KEY=1x00000000000000000000AA astro build"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

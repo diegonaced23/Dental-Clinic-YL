@@ -19,10 +19,11 @@ export function findReleaseBlockers({ clinic, team, testimonials, photos }: Site
   } else {
     const placeholders = findPlaceholders(clinic, 'clinic');
     for (const path of placeholders) blockers.push(`${path}: todavía tiene un texto de muestra.`);
-    const check = (field: 'phone' | 'email' | 'mapsUrl' | 'policyVersion', valid: boolean, problem: string) => {
+    const check = (field: 'phone' | 'whatsapp' | 'email' | 'mapsUrl' | 'policyVersion', valid: boolean, problem: string) => {
       if (!valid && !placeholders.includes(`clinic.${field}`)) blockers.push(`clinic.${field}: ${problem}`);
     };
     check('phone', /^\+?[\d\s().-]{7,20}$/.test(clinic.phone), 'no es un teléfono válido.');
+    check('whatsapp', /^57\d{10}$/.test(clinic.whatsapp ?? ''), 'debe tener el indicativo y sin espacios, por ejemplo 573001234567.');
     check('email', /^\S+@\S+\.\S+$/.test(clinic.email), 'no es un correo válido.');
     check('mapsUrl', /^https:\/\/.+/.test(clinic.mapsUrl) && !/\/maps\/?$/.test(clinic.mapsUrl), 'falta el enlace a la ficha del consultorio.');
     check('policyVersion', !['', 'borrador'].includes(clinic.policyVersion.trim()), 'falta la versión aprobada.');

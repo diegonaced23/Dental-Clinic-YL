@@ -23,6 +23,21 @@ export function initMotion(): void {
     return () => document.querySelectorAll('.dim').forEach((word) => word.classList.remove('dim'));
   });
 
+  media.add('(prefers-reduced-motion: no-preference)', () => {
+    const form = document.querySelector('[data-appointment]');
+    if (!form) return;
+    // Solo desplaza y aclara: los campos siguen siendo utilizables durante la entrada.
+    gsap.from(form.children, {
+      y: 36,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.07,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: form, start: 'top 95%', once: true },
+    });
+  });
+
   media.add('(prefers-reduced-motion: no-preference) and (min-width: 761px)', () => {
     for (const image of document.querySelectorAll<HTMLElement>('[data-parallax]')) {
       gsap.fromTo(

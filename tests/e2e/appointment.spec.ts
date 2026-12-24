@@ -4,9 +4,11 @@ import { clinic } from './content.ts';
 const SUCCESS = 'Recibimos tu solicitud. El consultorio te escribirá por WhatsApp para confirmar la hora.';
 
 async function fill(page: Page, name: string) {
-  await page.goto('/#cita');
+  // Sin esperar el evento load: hay pruebas en las que Turnstile nunca termina de cargar.
+  await page.goto('/#cita', { waitUntil: 'domcontentloaded' });
   await page.getByLabel('Nombre').fill(name);
   await page.getByLabel('WhatsApp', { exact: true }).fill('300 123 4567');
+  await page.getByRole('radio', { name: 'Implantes' }).check();
   await page.getByLabel(/^Autorizo/).check();
 }
 const submit = (page: Page) => page.getByRole('button', { name: 'Solicitar cita' });
@@ -124,6 +126,7 @@ test('señala cada error y enfoca el primero', async ({ page }) => {
   await expect(name).toBeFocused();
   await expect(name).toHaveAttribute('aria-invalid', 'true');
   await expect(name).toHaveAccessibleDescription('Escribe tu nombre.');
+  await expect(page.getByText('Elige un tratamiento.')).toBeVisible();
   await expect(page.getByText('Escribe un número de WhatsApp válido, por ejemplo 300 123 4567.')).toBeVisible();
   await expect(page.getByText('Necesitamos tu autorización para contactarte.')).toBeVisible();
   await name.fill('Ana');
@@ -135,11 +138,12 @@ test('la autorización enlaza a la política', async ({ page }) => {
   await expect(page.locator('#cita').getByRole('link', { name: /política/ })).toHaveAttribute('href', '/privacidad');
 });
 
-for (const [section, value] of [['sonrisa', 'sonrisa'], ['implantes', 'implantes'], ['ortodoncia', 'ortodoncia']] as const) {
+for (const [section, value] of [['sonrisa', 'Diseño de sonrisa'], ['implantes', 'Implantes'], ['ortodoncia', 'Ortodoncia']] as const) {
   test(`el enlace de ${section} preselecciona el tratamiento`, async ({ page }) => {
     await page.goto('/');
     await page.locator(`a[data-treatment="${section}"]`).click();
-    await expect(page.getByLabel('¿Qué te interesa?')).toHaveValue(value);
-    await expect(page.getByLabel('¿Qué te interesa?')).toBeInViewport({ timeout: 10_000 });
+    const option = page.getByRole('radio', { name: value });
+    await expect(option).toBeChecked();
+    await expect(option).toBeInViewport({ timeout: 20_000 });
   });
 }

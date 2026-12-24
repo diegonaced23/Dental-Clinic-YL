@@ -6,6 +6,8 @@ export type EmailMessage = { subject: string; html: string; text: string };
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) => ENTITIES[c]!);
 
+const oneLine = (value: string) => value.replace(/\s+/g, ' ').trim();
+
 const formatDate = (date: Date, timeZone: string) =>
   new Intl.DateTimeFormat('es-CO', { dateStyle: 'full', timeZone }).format(date);
 const formatTime = (date: Date) =>
@@ -15,8 +17,9 @@ export function buildAppointmentEmail(
   input: AppointmentInput,
   meta: { receivedAt: Date; policyVersion: string },
 ): EmailMessage {
-  const name = input.name.replace(/\s+/g, ' ').trim();
-  const treatment = TREATMENTS[input.treatment];
+  const name = oneLine(input.name);
+  const treatment =
+    input.treatment === 'otro' ? `Otro (${oneLine(input.otherTreatment ?? '')})` : TREATMENTS[input.treatment];
   const chat = whatsappLink(
     input.phone,
     `Hola ${name.split(' ')[0]}, te escribimos de YL Dental Clinic por tu solicitud de valoración.`,
@@ -28,6 +31,7 @@ export function buildAppointmentEmail(
     ['Fecha preferida', input.date ? formatDate(new Date(`${input.date}T00:00:00Z`), 'UTC') : 'Sin preferencia'],
     ['Horario', SLOTS[input.slot]],
   ];
+  if (input.notes) rows.push(['Comentario', input.notes]);
   const consent =
     `Autorizó el tratamiento de sus datos el ${formatDate(meta.receivedAt, 'America/Bogota')} ` +
     `a las ${formatTime(meta.receivedAt)} (hora de Colombia), política versión ${meta.policyVersion}.`;
@@ -35,8 +39,8 @@ export function buildAppointmentEmail(
   const cells = rows
     .map(
       ([label, value]) =>
-        `<tr><td style="padding:8px 24px 8px 0;color:#6f4b2d">${label}</td>` +
-        `<td style="padding:8px 0;font-weight:600">${escapeHtml(value)}</td></tr>`,
+        `<tr><td style="padding:8px 24px 8px 0;color:#6f4b2d;vertical-align:top">${label}</td>` +
+        `<td style="padding:8px 0;font-weight:600">${escapeHtml(value).replace(/\r?\n/g, '<br>')}</td></tr>`,
     )
     .join('');
 

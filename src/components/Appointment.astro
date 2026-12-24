@@ -1,60 +1,166 @@
 ---
-import { SLOTS, TREATMENTS } from '../lib/appointment/schema.ts';
-import { content } from '../lib/content.ts';
+import { Image } from 'astro:assets';
+import implant from '../assets/implant-fallback.png';
+import { NOTES_MAX, SLOTS, TREATMENTS } from '../lib/appointment/schema.ts';
+import { content, photo } from '../lib/content.ts';
 import { telLink } from '../lib/links.ts';
-import Button from './Button.astro';
+import InstagramLink from './InstagramLink.astro';
+import WhatsAppLink from './WhatsAppLink.astro';
 
 const { phone } = content.clinic;
+const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const TOOTH =
+  'M12 5.5C10.9 4.9 9.4 4 8 4 5.9 4 4 5.25 4 9c0 4.9 1.06 8.4 2.67 10.54.57.75 1.97.52 2.57-.24.4-.5.82-1.44 1.26-2.8.3-.77.9-1.5 1.5-1.5s1.21.73 1.5 1.5c.44 1.36.86 2.3 1.26 2.8.6.76 2 1 2.57.24C18.94 17.4 20 13.9 20 9c0-3.74-1.9-5-4-5-1.42 0-2.92.9-4 1.5Z';
+const ICONS: Record<keyof typeof TREATMENTS, string> = {
+  sonrisa: 'M3.5 9.5c2.4 1 5.3 1.5 8.5 1.5s6.1-.5 8.5-1.5c-.4 5.4-3.7 9-8.5 9s-8.1-3.6-8.5-9ZM8.5 10.8v3.7M12 11v4M15.5 10.8v3.7M19 2.5v4M17 4.5h4',
+  implantes: 'M12 3.2c-1-.6-2-.9-3-.7-1.7.3-2.4 2-2 3.9.3 1.5 1.2 2.6 2.2 3.6h5.6c1-1 1.9-2.1 2.2-3.6.4-1.9-.3-3.6-2-3.9-1-.2-2 .1-3 .7ZM9.5 12.7l5-.7M9.7 15.5l4.6-.7M10.2 18.3l3.6-.6M10 10v7.5l2 4 2-4V10',
+  ortodoncia: `${TOOTH}M1.5 10.5H9M15 10.5h7.5M9 8h6v5H9ZM12 8v5`,
+  otro: 'M20.5 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.6A8 8 0 1 1 20.5 11.5ZM9 11.5h.01M12.5 11.5h.01M16 11.5h.01',
+};
+const cover = photo('portada');
+const smile = photo('sonrisa');
+const braces = photo('ortodoncia');
 ---
 
-<section id="cita" class="book on-dark grid gap-[clamp(40px,7vw,120px)] px-gutter py-[clamp(80px,10vw,160px)] text-white md:grid-cols-2">
-  <div>
-    <h2>Agenda tu <em>valoración</em></h2>
-    <p class="mt-6 max-w-[42ch]">Déjanos tus datos y el consultorio te escribe por WhatsApp para confirmar la hora.</p>
-    <p class="mt-4 max-w-[42ch]">Si prefieres, llámanos al <a class="font-semibold underline underline-offset-4" href={telLink(phone)}>{phone}</a>.</p>
-    <noscript><p class="mt-4">Para usar el formulario necesitas activar JavaScript.</p></noscript>
+<section id="cita" class="book on-dark text-white">
+  <div class="scenes" aria-hidden="true">
+    <div data-scene="portada" class="on"><Image src={cover.src} alt="" widths={[640, 960, 1440, 2000, 2400]} sizes="100vw" quality={72} /></div>
+    <div data-scene="sonrisa"><Image src={smile.src} alt="" widths={[640, 960, 1440, 2000]} sizes="100vw" quality={72} /></div>
+    <div data-scene="implantes"><Image src={implant} alt="" widths={[400, 800]} sizes="50vh" /></div>
+    <div data-scene="ortodoncia"><Image src={braces.src} alt="" widths={[640, 960, 1440, 2000]} sizes="100vw" quality={72} /></div>
   </div>
-  <div>
-    <p role="status" tabindex="-1" class="max-w-[24ch] text-[clamp(26px,2.6vw,40px)] leading-[1.15] tracking-[-0.025em] outline-none"></p>
+  <div class="intro">
+    <h2>Agenda tu <em>valoración</em></h2>
+    <p data-say class="say">Elige lo que buscas y te escribimos por WhatsApp para confirmar la hora.</p>
+    <div class="mt-6 flex gap-2.5"><WhatsAppLink class="direct">Escríbenos por WhatsApp</WhatsAppLink><InstagramLink class="direct round" /></div>
+    <p class="mt-4">O llámanos al <a class="font-semibold underline underline-offset-4" href={telLink(phone)}>{phone}</a>.</p>
+    <noscript><p class="mt-3">Para usar el formulario necesitas activar JavaScript.</p></noscript>
+  </div>
+
+  <div class="panel">
+    <div data-done class="done">
+      <svg viewBox="0 0 72 72" aria-hidden="true">
+        <circle cx="36" cy="36" r="33" pathLength="1"></circle><path d="m22 37 10 10 19-21" pathLength="1"></path>
+      </svg>
+      <p role="status" tabindex="-1"></p>
+    </div>
+
     {/* El botón se activa cuando el script está listo; POST evita que los datos lleguen a la URL. */}
-    <form data-appointment method="post" novalidate class="grid gap-x-7 gap-y-6 min-[460px]:grid-cols-2">
-      <label class="field">Nombre
-        <input name="name" autocomplete="name" maxlength="80" required aria-describedby="error-name" />
-        <span id="error-name" class="error"></span>
-      </label>
-      <label class="field">WhatsApp
-        <input name="phone" type="tel" autocomplete="tel" required aria-describedby="error-phone" />
-        <span id="error-phone" class="error"></span>
-      </label>
-      <label class="field min-[460px]:col-span-2">¿Qué te interesa?
-        <select name="treatment" aria-describedby="error-treatment">
-          {Object.entries(TREATMENTS).map(([value, label]) => <option value={value}>{label}</option>)}
-        </select>
-        <span id="error-treatment" class="error"></span>
-      </label>
-      <label class="field">Fecha preferida (opcional)
-        <input name="date" type="date" aria-describedby="error-date" />
-        <span id="error-date" class="error"></span>
-      </label>
-      <label class="field">Horario
-        <select name="slot" aria-describedby="error-slot">
-          {Object.entries(SLOTS).map(([value, label]) => <option value={value}>{label}</option>)}
-        </select>
-        <span id="error-slot" class="error"></span>
-      </label>
-      <div class="min-[460px]:col-span-2">
-        <div class="flex items-start gap-3">
-          <input id="consent" name="consent" type="checkbox" required aria-describedby="error-consent" class="mt-1 size-5 shrink-0 accent-champagne" />
-          <p><label for="consent">Autorizo el tratamiento de mis datos personales para gestionar mi cita.</label>{' '}<a href="/privacidad" class="underline underline-offset-4">Leer la política de datos</a></p>
+    <form data-appointment data-hours={JSON.stringify(content.clinic.hours)} method="post" novalidate>
+      <div class="pair">
+        <div>
+          <div class="field">
+            <input id="name" name="name" placeholder=" " autocomplete="name" maxlength="80" required aria-describedby="error-name" />
+            <label for="name">Nombre</label>
+            <svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" pathLength="1"></path></svg>
+          </div>
+          <p id="error-name" class="error"></p>
         </div>
-        <span id="error-consent" class="error"></span>
+        <div>
+          <div class="field">
+            <input id="phone" name="phone" type="tel" placeholder=" " autocomplete="tel" required aria-describedby="error-phone" />
+            <label for="phone">WhatsApp</label>
+            <svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" pathLength="1"></path></svg>
+          </div>
+          <p id="error-phone" class="error"></p>
+        </div>
       </div>
+
+      <div>
+        <fieldset role="radiogroup" aria-required="true" aria-describedby="error-treatment">
+          <legend>¿Qué te interesa?</legend>
+          <div class="pills">
+            {
+              Object.entries(TREATMENTS).map(([value, label]) => (
+                <label class="pill">
+                  <input type="radio" name="treatment" value={value} />
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[value as keyof typeof TREATMENTS]} /></svg>
+                  <span>{label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <p id="error-treatment" class="error"></p>
+        <div data-other inert class="other">
+          <div>
+            <div class="field mt-3">
+              <input id="otherTreatment" name="otherTreatment" placeholder=" " maxlength="80" autocomplete="off" aria-required="true" aria-describedby="error-otherTreatment" />
+              <label for="otherTreatment">¿Cuál tratamiento?</label>
+            </div>
+            <p id="error-otherTreatment" class="error"></p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div data-date-picker class="picker">
+          <input type="hidden" name="date" />
+          <fieldset role="radiogroup" aria-describedby="error-date">
+            <legend>¿Cuándo te queda bien?</legend>
+            <div data-days class="days">
+              <label class="day any"><input type="radio" name="day" value="" checked /><span>Cualquier día</span></label>
+              <template><label data-added class="day"><input type="radio" name="day" /><span></span><b></b><span></span></label></template>
+            </div>
+          </fieldset>
+          <button type="button" data-trigger class="trigger" aria-haspopup="dialog" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16V20H4ZM4 10.5h16M8 3.5v5M16 3.5v5"></path></svg>Ver calendario
+          </button>
+          <div role="dialog" aria-label="Elige una fecha" inert class="calendar">
+            <div class="flex items-center justify-between">
+              <button type="button" data-previous-month aria-label="Mes anterior" class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"></path></svg></button>
+              <p data-month aria-live="polite" class="font-semibold first-letter:uppercase"></p>
+              <button type="button" data-next-month aria-label="Mes siguiente" class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"></path></svg></button>
+            </div>
+            <table>
+              <thead><tr>{WEEKDAYS.map((day) => <th scope="col" abbr={day}>{day === 'miércoles' ? 'X' : day[0]!.toUpperCase()}</th>)}</tr></thead>
+              <tbody></tbody>
+            </table>
+            <button type="button" data-clear class="clear">Cualquier día</button>
+          </div>
+          <p id="error-date" class="error"></p>
+        </div>
+          <fieldset role="radiogroup" aria-describedby="error-slot" class="slots">
+            <legend class="sr-only">Horario</legend>
+            {
+              Object.entries(SLOTS).map(([value, label]) => (
+                <label>
+                  <input type="radio" name="slot" value={value} checked={value === 'cualquiera'} />
+                  <span>{label}</span>
+                </label>
+              ))
+            }
+          </fieldset>
+          <p data-slot-hint aria-live="polite" class="hint"></p>
+          <p id="error-slot" class="error"></p>
+      </div>
+
+      <div>
+        <div class="field area">
+          <textarea id="notes" name="notes" placeholder=" " rows="1" maxlength={NOTES_MAX} aria-describedby="error-notes"></textarea>
+          <label for="notes">Cuéntanos más (opcional)</label>
+          <span data-counter aria-hidden="true" class="counter"></span>
+        </div>
+        <p id="error-notes" class="error"></p>
+      </div>
+
+      <div>
+        <div class="consent">
+          <span class="box">
+            <input id="consent" name="consent" type="checkbox" required aria-describedby="error-consent" />
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" pathLength="1"></path></svg>
+          </span>
+          <p><label for="consent">Autorizo el tratamiento de mis datos personales para gestionar mi cita.</label>{' '}<a href="/privacidad" target="_blank" class="font-semibold underline underline-offset-4">Leer la política de datos</a></p>
+        </div>
+        <p id="error-consent" class="error"></p>
+      </div>
+
       <div class="trap" aria-hidden="true"><label>No llenar este campo<input name="website" tabindex="-1" autocomplete="off" /></label></div>
-      <div data-turnstile class="min-[460px]:col-span-2 empty:hidden"></div>
-      <p data-form-error role="alert" tabindex="-1" hidden class="rounded-md bg-ink/60 px-5 py-4 min-[460px]:col-span-2">
+      <div data-turnstile class="empty:hidden"></div>
+      <p data-form-error role="alert" tabindex="-1" hidden class="alert">
         No pudimos enviar tu solicitud. Inténtalo de nuevo o llámanos al <a class="font-semibold underline" href={telLink(phone)}>{phone}</a>.
       </p>
-      <div class="min-[460px]:col-span-2"><Button disabled>Solicitar cita</Button></div>
+      <button type="submit" disabled class="send"><span data-label>Solicitar cita</span></button>
     </form>
   </div>
 </section>
@@ -66,43 +172,693 @@ const { phone } = content.clinic;
 
 <style>
   .book {
-    background: linear-gradient(120deg, #26170d, #55351c 75%, #6b4425);
-  }
-  .field {
+    --error: #ffc4b3;
+    --soft: #e6d6c3;
+    --glass: #ffffff17;
+    --edge: #ffffff40;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
     display: grid;
-    gap: 4px;
-    align-content: start;
-    font-size: 15px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding: 46svh var(--spacing-gutter) 40px;
+    background: var(--color-ink);
+  }
+
+  /* Escena: una capa por tratamiento */
+  .scenes {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 82svh;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .scenes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 99;
+    background: linear-gradient(0deg, #0c0907 22%, #0c0907b3 48%, #0c090700 78%);
+  }
+  .scenes > div {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    background: var(--color-ink);
+  }
+  .scenes > .on {
+    visibility: visible;
+  }
+  .scenes :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 74% 20%;
+  }
+  [data-scene='sonrisa'] :global(img) {
+    object-position: 42% 50%;
+  }
+  [data-scene='ortodoncia'] :global(img) {
+    object-position: 50% 30%;
+    filter: sepia(0.42) saturate(1.15);
+  }
+  .scenes > [data-scene='implantes'] {
+    background: radial-gradient(60% 75% at 50% 42%, #9a673a 0, #5e3a1e 38%, #26170d 72%, #0c0907 100%);
+  }
+  [data-scene='implantes'] :global(img) {
+    inset: 5% auto auto 50%;
+    width: auto;
+    height: 58%;
+    transform: translateX(-50%);
+  }
+  .intro,
+  .panel {
+    position: relative;
+    min-width: 0;
+  }
+  .say {
+    max-width: 30em;
+    margin-top: 18px;
+    overflow-wrap: anywhere;
+  }
+  .intro :global(.direct) {
+    display: inline-flex;
+    gap: 11px;
+    align-items: center;
+    height: 54px;
+    padding: 0 22px 0 17px;
+    border-radius: 99px;
+    background: #140e0ac4;
+    box-shadow: inset 0 0 0 1px #ffffff40;
+    font-weight: 600;
+    backdrop-filter: blur(20px);
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .intro :global(.round) {
+    flex: none;
+    justify-content: center;
+    width: 54px;
+    padding: 0;
+  }
+  .intro :global(.direct svg) {
+    width: 25px;
+    color: var(--color-champagne);
+    transition: color 0.3s;
+  }
+  .intro :global(.direct:hover) {
+    background: var(--color-champagne);
+    color: var(--color-ink);
+  }
+  .intro :global(.direct:hover svg) {
+    color: inherit;
+  }
+  .panel {
+    padding: 20px;
+    border-radius: 30px;
+    background: #140e0ac4;
+    box-shadow: inset 0 0 0 1px #ffffff24, 0 40px 90px #0009;
+    backdrop-filter: blur(26px) saturate(1.3);
+  }
+  @media (min-width: 1000px) {
+    .book {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 590px);
+      gap: 48px;
+      align-items: end;
+      min-height: 100svh;
+      padding-block: 56px;
+    }
+    .scenes {
+      height: 100%;
+    }
+    .scenes::after {
+      background: linear-gradient(0deg, #0c0907eb, #0c090700 62%);
+    }
+    .scenes :global(img) {
+      object-position: 50% 25%;
+    }
+    /* Corridas a la izquierda para que el panel no tape la sonrisa; el borde derecho se funde con el fondo */
+    :is([data-scene='portada'], [data-scene='ortodoncia']) :global(img) {
+      left: -27%;
+    }
+    .scenes > :is([data-scene='portada'], [data-scene='ortodoncia'])::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(270deg, #0c0907 27%, #0c090700 56%);
+    }
+    [data-scene='sonrisa'] :global(img) {
+      object-position: 0 50%;
+    }
+    .scenes > [data-scene='implantes'] {
+      background: radial-gradient(60% 75% at 29% 44%, #9a673a 0, #5e3a1e 38%, #26170d 72%, #0c0907 100%);
+    }
+    [data-scene='implantes'] :global(img) {
+      left: 28%;
+      height: 74%;
+    }
+    .intro {
+      position: sticky;
+      bottom: 56px;
+    }
+    .say {
+      min-height: 3em;
+      font-size: 20px;
+    }
+    .panel {
+      padding: 30px;
+    }
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  form[hidden] {
+    display: none;
+  }
+  .pair {
+    display: grid;
+    gap: 10px;
+  }
+  @media (min-width: 520px) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  fieldset {
+    min-width: 0; /* sin esto, la tira de días ensancha la página en vez de deslizarse */
+  }
+  legend {
+    margin-bottom: 11px;
+    color: var(--soft);
+    font-size: 16px;
     font-weight: 500;
   }
-  .field :is(input, select) {
+
+  /* Campos con etiqueta flotante */
+  .field {
+    position: relative;
+  }
+  .field :is(input, textarea) {
+    display: block;
     width: 100%;
-    height: 50px;
-    padding: 0;
-    border-bottom: 1px solid #efd9a4b0;
-    border-radius: 0;
-    background: transparent;
-    color: #fff;
-    color-scheme: dark;
-    font-size: 19px;
-    font-weight: 400;
+    height: 60px;
+    padding: 24px 42px 7px 18px;
+    border: 1px solid var(--edge);
+    border-radius: 17px;
+    background: var(--glass);
+    font-size: 17px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
   }
-  .field :is(input, select)[aria-invalid='true'] {
-    border-color: #ffb4a0;
+  .field :is(input, textarea):hover {
+    background: #ffffff21;
   }
-  .field select {
-    margin-left: -4px;
+  .field :is(input, textarea):focus {
+    border-color: var(--color-champagne);
+    background: #ffffff21;
+    box-shadow: 0 0 0 1px var(--color-champagne);
   }
-  option {
-    color: #000;
+  .field :is(input, textarea)[aria-invalid='true'] {
+    border-color: var(--error);
+    box-shadow: 0 0 0 1px var(--error);
+  }
+  .field label {
+    position: absolute;
+    top: 17px;
+    left: 19px;
+    color: var(--soft);
+    pointer-events: none;
+    transform-origin: 0 0;
+    transition: transform 0.35s var(--ease);
+  }
+  .field :is(input, textarea):is(:focus, :not(:placeholder-shown)) + label {
+    transform: translateY(-10px) scale(0.76);
+  }
+  .area textarea {
+    height: auto;
+    min-height: 60px;
+    max-height: 220px;
+    padding-right: 18px;
+    resize: none;
+    field-sizing: content;
+  }
+  .area textarea:focus,
+  .area textarea:not(:placeholder-shown) {
+    min-height: 104px;
+    padding-bottom: 26px;
+  }
+  .counter {
+    position: absolute;
+    right: 16px;
+    bottom: 7px;
+    color: var(--soft);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tick,
+  .box svg {
+    stroke-width: 2.2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.4s var(--ease);
+  }
+  .tick {
+    position: absolute;
+    top: 20px;
+    right: 15px;
+    width: 20px;
+    color: var(--color-champagne);
+    opacity: 0;
+  }
+  .valid .tick {
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
   .error {
-    color: #ffc9ba;
+    color: var(--error);
     font-size: 15px;
     font-weight: 500;
+  }
+  .error:not(:empty) {
+    margin-top: 7px;
+    animation: drop 0.35s var(--ease);
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  /* Opciones: tratamiento, día y horario */
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .pill,
+  .slots label,
+  .days :global(.day) {
+    position: relative;
+    background: var(--glass);
+    font-weight: 500;
+    transition: background-color 0.3s, color 0.3s, transform 0.3s var(--ease);
+  }
+  :is(.pill, .slots label, .days :global(.day)):hover {
+    background: #ffffff2e;
+  }
+  :is(.pill, .slots label, .days :global(.day)):active {
+    transform: scale(0.96);
+  }
+  :is(.pill, .slots label, .days :global(.day)):has(:global(:checked)) {
+    background: var(--color-champagne);
+    color: var(--color-ink);
+  }
+  :is(.pill, .slots label, .days :global(.day)):has(:global(:focus-visible)) {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .pill {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    height: 46px;
+    padding: 0 14px 0 11px;
+    border-radius: 99px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .pill svg {
+    width: 22px;
+    height: 22px;
+    color: var(--color-champagne);
+    transition: color 0.3s;
+  }
+  .pill:has(:checked) svg {
+    color: inherit;
+  }
+  :is(.pill, .slots, .days) :global(input) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  [aria-invalid='true'] .pill {
+    box-shadow: inset 0 0 0 1px var(--error);
+  }
+  .other {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition: grid-template-rows 0.45s var(--ease), opacity 0.3s, visibility 0.45s;
+  }
+  .other.open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+  }
+  .other > div {
+    min-height: 0;
+    /* El margen negativo deja espacio al anillo de foco dentro del recorte */
+    margin: 0 -4px;
+    padding: 0 4px;
+    overflow: hidden;
+  }
+  .other.open > div {
+    padding-bottom: 4px;
+  }
+
+  .picker {
+    position: relative;
+    z-index: 5;
+  }
+  /* La tira llega hasta los bordes del panel, para que se note que continúa */
+  .days {
+    position: relative;
+    display: flex;
+    gap: 7px;
+    margin-inline: -20px;
+    padding: 4px 20px;
+    overflow-x: auto;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+  }
+  @media (min-width: 1000px) {
+    .days {
+      margin-inline: -30px;
+      padding-inline: 30px;
+    }
+  }
+  .days :global(.day) {
+    display: grid;
+    flex: none;
+    width: 58px;
+    height: 76px;
+    place-content: center;
+    border-radius: 18px;
+    font-size: 13px;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .days :global(.day b) {
+    font-size: 23px;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+  .days :global(.any) {
+    width: 86px;
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  .trigger {
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: 12px;
+    color: var(--color-champagne);
+    font-size: 15px;
+    font-weight: 600;
+    transition: background-color 0.25s;
+  }
+  .trigger:is(:hover, [aria-expanded='true']) {
+    background: var(--glass);
+  }
+  .trigger svg {
+    width: 20px;
+  }
+  .calendar {
+    position: absolute;
+    top: 42px;
+    right: 0;
+    width: min(100%, 350px);
+    padding: 14px;
+    border-radius: 24px;
+    background: #211813;
+    box-shadow: inset 0 0 0 1px #ffffff2b, 0 30px 80px #000000b3;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+    transform-origin: 85% 0;
+    transition: opacity 0.2s, transform 0.35s var(--ease), visibility 0.2s;
+  }
+  [aria-expanded='true'] + .calendar {
+    visibility: visible;
+    /* Visible desde el primer instante: un elemento oculto no puede recibir el foco. */
+    transition: opacity 0.2s, transform 0.35s var(--ease), visibility 0s;
+    opacity: 1;
+    transform: none;
+  }
+  .arrow {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+  }
+  .arrow svg {
+    width: 24px;
+  }
+  .arrow:hover:not(:disabled) {
+    background: var(--glass);
+  }
+  .arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  table {
+    width: 100%;
+    margin-top: 4px;
+    overflow: hidden;
+    table-layout: fixed;
+    text-align: center;
+  }
+  th {
+    height: 34px;
+    color: var(--soft);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  /* Los días los crea el script, por eso son selectores globales */
+  .calendar :global([data-day]) {
+    width: 100%;
+    max-width: 44px;
+    height: 42px;
+    border-radius: 13px;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .calendar :global([data-day]:hover:not(:disabled)) {
+    background: #ffffff2e;
+  }
+  .calendar :global([data-day]:disabled) {
+    opacity: 0.32;
+    cursor: default;
+  }
+  .calendar :global([aria-current]) {
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--color-gold);
+  }
+  .calendar :global([data-day][aria-pressed='true']) {
+    background: var(--color-champagne);
+    color: var(--color-ink);
+  }
+  .calendar :global(button:focus-visible) {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+  .clear {
+    width: 100%;
+    height: 44px;
+    margin-top: 8px;
+    border-radius: 13px;
+    background: var(--glass);
+    font-weight: 600;
+    transition: background-color 0.2s;
+  }
+  .clear:hover {
+    background: #ffffff2e;
+  }
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 7px;
+  }
+  .slots label:has(:disabled) {
+    background: none;
+    color: #ffffff73;
+    text-decoration: line-through;
+  }
+  .slots :disabled,
+  .days :global(:disabled) {
+    cursor: default;
+  }
+  .days :global(.day:has(:disabled)) {
+    background: none;
+    box-shadow: inset 0 0 0 1px #ffffff1f;
+    color: #ffffff73;
+  }
+  .hint {
+    color: var(--soft);
+    font-size: 15px;
+  }
+  .hint:not(:empty) {
+    margin-top: 9px;
+    animation: drop 0.35s var(--ease);
+  }
+  .slots label {
+    display: grid;
+    height: 46px;
+    place-items: center;
+    border-radius: 99px;
+    font-size: 15px;
+  }
+
+  /* Autorización y envío */
+  .consent {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    font-size: 15px;
+  }
+  .box {
+    position: relative;
+    flex: none;
+    width: 26px;
+    height: 26px;
+  }
+  .box input {
+    width: 100%;
+    height: 100%;
+    border: 1.5px solid #ffffff99;
+    border-radius: 8px;
+    background: var(--glass);
+    appearance: none;
+    cursor: pointer;
+    transition: background-color 0.25s, border-color 0.25s;
+  }
+  .box input:checked {
+    border-color: var(--color-champagne);
+    background: var(--color-champagne);
+  }
+  .box input[aria-invalid='true'] {
+    border-color: var(--error);
+  }
+  .box svg {
+    position: absolute;
+    inset: 4px;
+    color: var(--color-ink);
+    pointer-events: none;
+  }
+  .box input:checked + svg {
+    stroke-dashoffset: 0;
+  }
+  .alert {
+    padding: 15px 18px;
+    border-radius: 17px;
+    background: #6b2416;
+    outline: none;
+    animation: drop 0.35s var(--ease);
+  }
+  .send {
+    position: relative;
+    height: 62px;
+    overflow: hidden;
+    border-radius: 19px;
+    background: var(--color-champagne);
+    color: var(--color-ink);
+    font-size: 18px;
+    font-weight: 600;
+    transition: background-color 0.3s, transform 0.2s;
+  }
+  .send:hover:not(:disabled) {
+    background: #fff;
+  }
+  .send:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+  .send:disabled {
+    cursor: default;
+  }
+  .send:disabled:not(.sending) {
+    opacity: 0.6;
+  }
+  .send.sending::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    height: 4px;
+    background: var(--color-coffee);
+    animation: travel 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes travel {
+    to {
+      transform: translateX(150%);
+    }
   }
   .trap {
     position: absolute;
     left: -9999px;
+  }
+
+  /* Confirmación */
+  .done.shown {
+    display: grid;
+    gap: 28px;
+    align-content: center;
+    min-height: 420px;
+  }
+  .done svg {
+    display: none;
+    width: 84px;
+    color: var(--color-champagne);
+    stroke-width: 3;
+  }
+  .done.shown svg {
+    display: block;
+  }
+  .done :is(circle, path) {
+    stroke-dasharray: 1;
+    animation: draw 0.8s 0.1s var(--ease) backwards;
+  }
+  .done path {
+    animation-delay: 0.55s;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  .done [role='status'] {
+    max-width: 20ch;
+    font-size: clamp(27px, 2.8vw, 42px);
+    font-weight: 350;
+    line-height: 1.15;
+    letter-spacing: -0.028em;
+    outline: none;
   }
 </style>

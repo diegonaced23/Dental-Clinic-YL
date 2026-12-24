@@ -1,14 +1,20 @@
 {
   "name": "YL Dental Clinic",
-  "provisional": true,
+  "legalName": "YL Clínicas Odontológicas S.A.S.",
+  "provisional": false,
   "policyReviewed": false,
-  "phone": "[Teléfono del consultorio]",
-  "email": "[Correo del consultorio]",
-  "address": "[Dirección del consultorio]",
-  "city": "[Ciudad]",
-  "hours": [{ "days": "[Días]", "time": "[Horario]" }],
-  "mapsUrl": "https://www.google.com/maps",
-  "placeId": "",
-  "social": [],
+  "phone": "+57 310 766 5453",
+  "email": "ylclinicasodontologicassas@gmail.com",
+  "address": "Calle 42 # 80-100, barrio El Caney",
+  "city": "Cali",
+  "hours": [
+    { "days": "Lunes a viernes", "time": "8:00 a. m. a 5:30 p. m.", "schema": "Mo-Fr 08:00-17:30" },
+    { "days": "Sábados", "time": "8:00 a. m. a 12:00 p. m.", "schema": "Sa 08:00-12:00" }
+  ],
+  "mapsUrl": "https://maps.app.goo.gl/zttbT8YgaSoif8UA8",
+  "placeId": "ChIJBx_3KgChMI4RuYDG6x2ACXA",
+  "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3982.6!2d-76.5202053!3d3.3875608!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e30a1002af71f07%3A0x7009801debc680b9!2sYL%20DENTAL%20CLINIC!5e0!3m2!1ses!2sco",
+  "whatsapp": "573107665453",
+  "social": [{ "label": "Instagram", "url": "https://www.instagram.com/yl.dentalclinic/" }],
   "policyVersion": "borrador"
 }

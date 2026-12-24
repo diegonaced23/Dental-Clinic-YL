@@ -31,11 +31,13 @@ En desarrollo no se envían correos reales. Para probar el formulario, inicia ad
 - Al poner datos reales, cambia `provisional` a `false`. En las fotos propias, usa `"status": "propia"`.
 - Un testimonio solo se publica con `"authorized": true`. Guarda la autorización escrita del paciente.
 - Si cambias la política, cambia también `policyVersion`. `policyReviewed` pasa a `true` cuando el consultorio la apruebe.
-- En cada horario, `schema` es opcional y le sirve a Google. Ejemplo: `"Mo-Fr 08:00-18:00"`.
+- En cada horario, `schema` repite los días y horas en formato `"Mo-Fr 08:00-17:30"`. Lo leen Google y el formulario, que bloquea lo cerrado. No conoce los festivos.
+- `mapEmbedUrl` sale de Google Maps: Compartir, Insertar un mapa. No necesita clave.
 
-### Activar el botón de WhatsApp
+### Número de WhatsApp
 
-En `src/data/clinic.json` agrega el número con indicativo y sin espacios: `"whatsapp": "573001234567"`.
+En `src/data/clinic.json` agrega el número con indicativo y sin espacios: `"whatsapp": "573001234567"`. Lo usan el botón flotante,
+el formulario y el pie de página. Mientras falte, los enlaces son de muestra: WhatsApp se abre y pide elegir un contacto.
 
 ## Publicar
 
@@ -44,12 +46,11 @@ En `src/data/clinic.json` agrega el número con indicativo y sin espacios: `"wha
 1. **Dominio.** Compra el dominio y agrégalo a Cloudflare.
 2. **Resend.** Crea la cuenta, agrega el dominio y copia en Cloudflare los registros DNS que indique. Sin un dominio verificado no se puede escribir al Gmail del consultorio.
 3. **Turnstile.** En Cloudflare crea un widget para el dominio. Da una clave pública y una secreta.
-4. **Google Maps (opcional).** En Google Cloud activa *Maps Embed API* y crea una clave. Restríngela a tu dominio (sitios web) y a esa única API. Escribe el `placeId` del consultorio en `clinic.json`.
-5. **Valores públicos**, en `.env`: `SITE_URL` (con `https://`), `TURNSTILE_SITE_KEY` y `MAPS_EMBED_KEY`.
-6. **Valores secretos**, en `.secrets.production`, con los mismos nombres de `.dev.vars.example`. `RESEND_API_URL` es `https://api.resend.com/emails`. Git ignora este archivo: no lo compartas.
-7. `pnpm exec cf auth login` y luego `pnpm deploy:web`.
-8. Conecta el dominio al Worker `yl-dental-clinic` en el panel de Cloudflare.
-9. Envía una solicitud de prueba y confirma que llega al Gmail, también en la carpeta de spam.
+4. **Valores públicos**, en `.env`: `SITE_URL` (con `https://`) y `TURNSTILE_SITE_KEY`.
+5. **Valores secretos**, en `.secrets.production`, con los mismos nombres de `.dev.vars.example`. `RESEND_API_URL` es `https://api.resend.com/emails`. Git ignora este archivo: no lo compartas.
+6. `pnpm exec cf auth login` y luego `pnpm deploy:web`.
+7. Conecta el dominio al Worker `yl-dental-clinic` en el panel de Cloudflare.
+8. Envía una solicitud de prueba y confirma que llega al Gmail, también en la carpeta de spam.
 
 ## Comprobaciones
 

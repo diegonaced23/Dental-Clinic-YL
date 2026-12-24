@@ -3,9 +3,9 @@ import { findEnvBlockers, findReleaseBlockers, visibleTestimonials, type SiteCon
 
 const valid = (): SiteContent => ({
   clinic: {
-    name: 'YL Dental Clinic', provisional: false, policyReviewed: true, phone: '+573001234567', email: 'a@b.co',
+    name: 'YL Dental Clinic', legalName: 'YL S.A.S.', provisional: false, policyReviewed: true, phone: '+573001234567', email: 'a@b.co',
     address: 'Calle 1 # 2-3', city: 'Bogotá', hours: [{ days: 'Lunes a viernes', time: '8:00 a 18:00' }],
-    mapsUrl: 'https://maps.google.com/?cid=1', placeId: 'abc', social: [], policyVersion: '1.0',
+    mapsUrl: 'https://maps.google.com/?cid=1', placeId: 'abc', whatsapp: '573001234567', social: [], policyVersion: '1.0',
   },
   team: [{ id: 'ana', name: 'Ana', specialty: 'Ortodoncia', bio: 'Texto', photoId: 'foto-ana', provisional: false }],
   testimonials: [{ id: 't1', quote: 'Muy bien', author: 'Luz', treatment: 'Implantes', authorized: true, provisional: false }],
@@ -34,6 +34,8 @@ describe('findReleaseBlockers', () => {
     ['texto de muestra en una lista', (c) => { c.clinic.hours[0]!.time = '[Horario]'; }, 'clinic.hours.0.time'],
     ['nombre de muestra', (c) => { c.team[0]!.name = '[Nombre]'; }, 'team.0.name'],
     ['teléfono inválido', (c) => { c.clinic.phone = 'pendiente'; }, 'clinic.phone'],
+    ['WhatsApp sin definir', (c) => { delete c.clinic.whatsapp; }, 'clinic.whatsapp'],
+    ['WhatsApp sin indicativo', (c) => { c.clinic.whatsapp = '3001234567'; }, 'clinic.whatsapp'],
     ['correo inválido', (c) => { c.clinic.email = 'pendiente'; }, 'clinic.email'],
     ['versión en borrador', (c) => { c.clinic.policyVersion = 'borrador'; }, 'policyVersion'],
     ['ficha de Maps genérica', (c) => { c.clinic.mapsUrl = 'https://www.google.com/maps'; }, 'mapsUrl'],

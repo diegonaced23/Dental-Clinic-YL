@@ -13,7 +13,7 @@ import { submitAppointment, type SubmitResult } from '../lib/appointment/submit.
 
 export const server = {
   requestAppointment: defineAction({
-    input: appointmentSchema(() => new Date()),
+    input: appointmentSchema(() => new Date(), clinic.hours),
     handler: (input): Promise<SubmitResult> =>
       submitAppointment(input, {
         ...createServices({

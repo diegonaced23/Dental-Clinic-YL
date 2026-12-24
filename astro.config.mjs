@@ -33,7 +33,6 @@ export default defineConfig({
       // https://api.resend.com/emails en producción; un servidor simulado en las pruebas.
       RESEND_API_URL: envField.string({ context: 'server', access: 'secret' }),
       TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public' }),
-      MAPS_EMBED_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
 });

@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-oscuro.png';
 import { content } from '../lib/content.ts';
+import InstagramLink from './InstagramLink.astro';
+import WhatsAppLink from './WhatsAppLink.astro';
 import { telLink } from '../lib/links.ts';
 
 const { clinic } = content;
@@ -9,9 +11,11 @@ const { clinic } = content;
 
 <footer class="on-dark flex flex-wrap items-center justify-between gap-6 bg-ink px-gutter py-10 text-white">
   <Image src={logo} alt="YL Dental Clinic" class="h-[120px] w-auto" />
-  <ul class="flex flex-wrap gap-x-8 gap-y-2">
+  <ul class="flex flex-wrap items-center gap-x-8 gap-y-2">
     <li><a href={telLink(clinic.phone)} class="hover:text-champagne">{clinic.phone}</a></li>
-    {clinic.social.map(({ label, url }) => <li><a href={url} class="hover:text-champagne">{label}</a></li>)}
+    <li><WhatsAppLink icon={false} class="hover:text-champagne">WhatsApp</WhatsAppLink></li>
+    {clinic.social.filter(({ label }) => label !== 'Instagram').map(({ label, url }) => <li><a href={url} class="hover:text-champagne">{label}</a></li>)}
     <li><a href="/privacidad" class="hover:text-champagne">Política de datos personales</a></li>
+    <li><InstagramLink class="grid size-11 place-items-center transition-colors hover:text-champagne" /></li>
   </ul>
 </footer>

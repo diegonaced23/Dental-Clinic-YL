@@ -41,3 +41,16 @@ test('registra cuándo y con qué política se autorizó', () => {
   expect(text).toMatch(/8:05/);
   expect(text).toContain('versión 1.0');
 });
+
+test('incluye el otro tratamiento y el comentario, sin inyección', () => {
+  const mail = buildAppointmentEmail(
+    { ...input, treatment: 'otro', otherTreatment: 'Blanqueamiento\r\nBcc: x', notes: 'Primera línea\n<img src=x>' }, meta);
+  expect(mail.subject).toBe('Nueva solicitud: Otro (Blanqueamiento Bcc: x), Ana Pérez');
+  expect(mail.text).toContain('Comentario: Primera línea\n<img src=x>');
+  expect(mail.html).toContain('Primera línea<br>&lt;img src=x&gt;');
+});
+test('ignora lo escrito en otro si eligió un tratamiento, y omite el comentario vacío', () => {
+  const { subject, text } = buildAppointmentEmail({ ...input, otherTreatment: 'Blanqueamiento' }, meta);
+  expect(subject + text).not.toContain('Blanqueamiento');
+  expect(text).not.toContain('Comentario');
+});
